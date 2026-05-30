@@ -5,8 +5,6 @@ using TMPro;
 public class ItemAcquireUI : MonoBehaviour
 {
     public static ItemAcquireUI Instance { get; private set; }
-
-    // ⭐ 新增：全局标志，PlayerController 会检查这个
     public static bool IsAcquiring { get; private set; }
 
     [Header("UI References（UI 引用，必填）")]
@@ -64,7 +62,10 @@ public class ItemAcquireUI : MonoBehaviour
         if (item == null) return;
         if (acquirePanel == null) return;
 
-        // 设置图标
+        // ⭐ 把AcquirePanel移到Canvas子物体最底层（显示在最上层）
+        acquirePanel.transform.SetAsLastSibling();
+
+        // 图标
         if (iconImage != null)
         {
             if (item.icon != null)
@@ -74,29 +75,26 @@ public class ItemAcquireUI : MonoBehaviour
             }
             else
             {
-                // ⭐ 没有图标就隐藏图标区域（只显示文字）
                 iconImage.gameObject.SetActive(false);
             }
         }
 
-        // 设置名称
+        // 名称
         if (nameText != null)
         {
             nameText.text = item.itemName;
         }
 
-        // 显示面板
         acquirePanel.SetActive(true);
         IsShowing = true;
-
-        // ⭐ 冻结玩家输入
         IsAcquiring = true;
+
+        Debug.Log($"[ItemAcquireUI] 全屏展示：{item.itemName}");
     }
 
     public void Hide()
     {
         IsShowing = false;
-        // ⭐ 解冻玩家输入
         IsAcquiring = false;
         if (acquirePanel != null) acquirePanel.SetActive(false);
     }

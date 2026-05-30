@@ -69,16 +69,17 @@ public class DialogueManager : MonoBehaviour
     {
         if (!IsDialogueActive) return;
 
+        // 按 advanceKey（空格/回车）→ 快进或翻页
         if (Input.GetKeyDown(advanceKey))
         {
-            if (isTyping)
-            {
-                FastForwardTyping();
-            }
-            else if (waitingForInput)
-            {
-                AdvanceToNext();
-            }
+            if (isTyping) FastForwardTyping();
+            else if (waitingForInput) AdvanceToNext();
+        }
+
+        // ⭐ 鼠标左键点击（仅在文字显示完毕后有效）
+        if (Input.GetMouseButtonDown(0) && !isTyping && waitingForInput)
+        {
+            AdvanceToNext();
         }
     }
 
@@ -156,13 +157,6 @@ public class DialogueManager : MonoBehaviour
         typingCoroutine = StartCoroutine(TypeTextRoutine(line, speed));
     }
 
-    /// <summary>
-    /// Typewriter with rich-text tag support（支持富文本标签的逐字打字机）
-    /// Rich text tags like <color=#cc6666> are added instantly as a whole,
-    /// only visible characters are typed one by one.
-    /// 富文本标签（如 <color=#cc6666>）会被整体瞬间添加，
-    /// 只有可见字符才逐字显示。
-    /// </summary>
     private IEnumerator TypeTextRoutine(DialogueLine line, float speed)
     {
         isTyping = true;
@@ -178,13 +172,9 @@ public class DialogueManager : MonoBehaviour
 
             if (currentChar == '<')
             {
-                // Found start of a rich text tag (e.g. <color=#cc6666>, </color>)
-                // 找到了富文本标签的开始（如 <color=#cc6666>, </color>）
-                // Find the end of the tag
                 int endIndex = message.IndexOf('>', index);
                 if (endIndex != -1)
                 {
-                    // Add the entire tag as one block（把整个标签一次性添加）
                     string tag = message.Substring(index, endIndex - index + 1);
                     accumulatedText += tag;
                     dialogueText.text = accumulatedText;
@@ -193,7 +183,6 @@ public class DialogueManager : MonoBehaviour
                 }
             }
 
-            // Normal visible character（普通可见字符，逐字添加）
             accumulatedText += currentChar;
             dialogueText.text = accumulatedText;
             index++;
